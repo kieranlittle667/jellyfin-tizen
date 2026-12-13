@@ -34,7 +34,7 @@ index 57b1109..534b633 100644
                  </div>
                  <button is="paper-icon-button-light" class="btnVideoOsdSettings autoSize" title="${Settings}">
 diff --git a/src/apps/legacy/controllers/playback/video/index.js b/src/apps/legacy/controllers/playback/video/index.js
-index add9be8..4359120 100644
+index add9be8..4aeca94 100644
 --- a/src/apps/legacy/controllers/playback/video/index.js
 +++ b/src/apps/legacy/controllers/playback/video/index.js
 @@ -497,10 +497,10 @@ export default function (view) {
@@ -50,19 +50,26 @@ index add9be8..4359120 100644
              icon.classList.add('fullscreen');
          }
      }
-@@ -792,6 +792,11 @@ export default function (view) {
+@@ -792,6 +792,18 @@ export default function (view) {
      }
  
      function updateTimeDisplay(positionTicks, runtimeTicks, playbackStartTimeTicks, playbackRate, bufferedRanges) {
 +        if (nowPlayingPositionSlider && !nowPlayingPositionSlider.dragging) {
 +            const position = datetime.getDisplayRunningTime(Math.max(0, positionTicks || 0));
-+            const duration = datetime.getDisplayRunningTime(Math.max(0, runtimeTicks || 0));
-+            nowPlayingPositionSlider.setAttribute('aria-valuetext', globalize.translate('VoiceGuidePosition', position, duration));
++            // Live TV and items without a known runtime have no duration to report.
++            let valueText = position;
++            if (runtimeTicks > 0 && !enableProgressByTimeOfDay) {
++                valueText = globalize.translate('VoiceGuidePosition', position, datetime.getDisplayRunningTime(runtimeTicks));
++            }
++            // Time updates arrive several times a second; only change the text when it differs.
++            if (nowPlayingPositionSlider.getAttribute('aria-valuetext') !== valueText) {
++                nowPlayingPositionSlider.setAttribute('aria-valuetext', valueText);
++            }
 +        }
          if (enableProgressByTimeOfDay) {
              if (nowPlayingPositionSlider && !nowPlayingPositionSlider.dragging) {
                  if (programStartDateMs && programEndDateMs) {
-@@ -886,10 +891,10 @@ export default function (view) {
+@@ -886,10 +898,10 @@ export default function (view) {
          buttonMuteIcon.classList.remove('volume_off', 'volume_up');
  
          if (isMuted) {
