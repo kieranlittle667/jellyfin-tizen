@@ -12,8 +12,13 @@ if (-not (Test-Path -LiteralPath $WebSourcePath)) {
 $actualCommit = & git -C $WebSourcePath rev-parse HEAD
 Assert-Command
 if ($actualCommit.Trim() -ne $webCommit) { throw 'Web source does not match the pinned release' }
+# Windows PowerShell 5.1 turns redirected stderr into a terminating error
+# under 'Stop', so the expected failure on unpatched source must not throw.
+$ErrorActionPreference = 'Continue'
 & git -C $WebSourcePath apply --reverse --check $patchPath 2>$null
-if ($LASTEXITCODE -ne 0) {
+$patchApplied = $LASTEXITCODE -eq 0
+$ErrorActionPreference = 'Stop'
+if (-not $patchApplied) {
     & git -C $WebSourcePath apply --check $patchPath
     Assert-Command
     & git -C $WebSourcePath apply $patchPath
