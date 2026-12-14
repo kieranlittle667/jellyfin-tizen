@@ -29,3 +29,12 @@ test('editable fields and hidden controls are left alone',()=>{
 test('a subsequent view change cancels a pending refresh',()=>{
     const state=setup();state.show();state.show(false);state.flush();assert.equal(state.item.focusCount,0);
 });
+test('a view change after blur cancels the queued focus frame',()=>{
+    const state=setup();state.show();
+    const [id,blur]=state.jobs.entries().next().value;
+    state.jobs.delete(id);blur();
+    assert.equal(state.doc.activeElement,state.doc.body);
+    state.location.hash='#/video';state.show(false);state.flush();
+    assert.equal(state.item.focusCount,0);
+    assert.equal(state.doc.activeElement,state.doc.body);
+});
