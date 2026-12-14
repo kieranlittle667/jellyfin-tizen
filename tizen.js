@@ -221,7 +221,9 @@
     window.addEventListener('viewshow', updateKeys);
 
     var restoreFocusTimer;
+    var viewGeneration = 0;
     function refreshRestoredVoiceGuide(event) {
+        var generation = ++viewGeneration;
         clearTimeout(restoreFocusTimer);
         if (!event.detail || !event.detail.isRestored || location.hash.indexOf('#/video') === 0) return;
         var view = event.target;
@@ -236,6 +238,7 @@
             if (document.activeElement !== element || !view.contains(element) || element.offsetParent === null) return;
             element.blur();
             requestAnimationFrame(function () {
+                if (generation !== viewGeneration) return;
                 if (document.activeElement === document.body && view.contains(element) && element.offsetParent !== null) {
                     element.focus({ preventScroll: true });
                 }
